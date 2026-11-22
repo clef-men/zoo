@@ -8,7 +8,8 @@ Require Import zoo.options.
 
 Implicit Type b : bool.
 Implicit Type depth : nat.
-Implicit Type v pool ctx task waiter : val.
+Implicit Type v ctx task waiter : val.
+Implicit Type pool : pool۰name.
 Implicit Type scope : pool۰scope.
 Implicit Type ω : gname.
 Implicit Type ωs : list gname.

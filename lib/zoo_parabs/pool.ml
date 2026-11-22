@@ -11,7 +11,6 @@ type t =
   { size: int
   ; hub: job Ws_hub_std.t
   ; domains: unit Domain.t array
-  ; mutable force_mutable: unit (* for verification *)
   }
 
 type 'a task =
@@ -58,7 +57,6 @@ let create ~num_worker:sz =
   { size= sz
   ; hub
   ; domains
-  ; force_mutable= ()
   }
 
 let run_on t task =

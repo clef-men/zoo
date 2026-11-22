@@ -16,9 +16,8 @@ Zoo type context :=
   ; context_id
   }.
 
-Zoo type t := mutable
+Zoo type t :=
   { size
   ; hub
   ; domains
-  ; force_mutable
   }.

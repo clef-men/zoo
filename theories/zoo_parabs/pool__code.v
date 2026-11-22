@@ -16,11 +16,10 @@ Require Import zoo.options.
   ; context_id
   }.
 
-#[qualified] Zoo type t := mutable
+#[qualified] Zoo type t :=
   { size
   ; hub
   ; domains
-  ; force_mutable
   }.
 
 Definition pool٠max_round_noyield : val :=
@@ -35,7 +34,7 @@ Definition pool٠context : val :=
 
 Definition pool٠context_main : val :=
   𝗳𝘂𝗻 "t" ->
-    pool٠context "t".{pool٠size} "t".{pool٠hub} 0.
+    pool٠context "t".<pool٠size> "t".<pool٠hub> 0.
 
 Definition pool٠execute : val :=
   𝗳𝘂𝗻 "ctx" "job" ->
@@ -68,21 +67,21 @@ Definition pool٠create : val :=
            domain٠spawn
              (𝗳𝘂𝗻 ⎽ -> pool٠worker (pool٠context "sz" "hub" ("i" + 1))))
     𝗶𝗻
-    { "sz", "hub", "domains", () }.
+    ( "sz", "hub", "domains" ).
 
 Definition pool٠run_on : val :=
   𝗳𝘂𝗻 "t" "task" ->
-    ws_hub_std٠unblock "t".{pool٠hub} 0 ⍮
+    ws_hub_std٠unblock "t".<pool٠hub> 0 ⍮
     𝗹𝗲𝘁 "res" = pool٠execute (pool٠context_main "t") "task" 𝗶𝗻
-    ws_hub_std٠block "t".{pool٠hub} 0 ⍮
+    ws_hub_std٠block "t".<pool٠hub> 0 ⍮
     "res".
 
 Definition pool٠close : val :=
   𝗳𝘂𝗻 "t" ->
-    ws_hub_std٠close "t".{pool٠hub} ⍮
-    ws_hub_std٠unblock "t".{pool٠hub} 0 ⍮
+    ws_hub_std٠close "t".<pool٠hub> ⍮
+    ws_hub_std٠unblock "t".<pool٠hub> 0 ⍮
     pool٠worker (pool٠context_main "t") ⍮
-    array٠iter domain٠join "t".{pool٠domains}.
+    array٠iter domain٠join "t".<pool٠domains>.
 
 Definition pool٠run : val :=
   𝗳𝘂𝗻 "num_worker" "task" ->
