@@ -549,6 +549,7 @@ Section inf_ws_deque_1۰G.
     iMod (twinsｰupdate with "Howner₁ Howner₂") as "(Howner₁ & Howner₂)".
     iSteps.
   Qed.
+  Opaque owner₁'.
 
   #[local] Lemma frontｰalloc :
     ⊢ |==>
@@ -682,8 +683,6 @@ Section inf_ws_deque_1۰G.
   Proof.
     apply twinsｰupdate.
   Qed.
-
-  Opaque owner₁'.
 
   Lemma inf_ws_deque_1۰modelｰexclusive γ vs1 vs2 :
     inf_ws_deque_1۰model γ vs1 -∗

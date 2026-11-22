@@ -390,6 +390,8 @@ Section bqueue_spsc۰G.
     iIntros "(:producer₂) Hback_lb".
     iApply (auth_nat_max۰lbｰvalid with "Hback_auth₂ Hback_lb").
   Qed.
+  Opaque producer₁'.
+  Opaque producer₂'.
 
   #[local] Lemma consumerｰalloc :
     ⊢ |==>
@@ -450,9 +452,6 @@ Section bqueue_spsc۰G.
     iIntros "(:consumer₂) Hfront_lb".
     iApply (auth_nat_max۰lbｰvalid with "Hfront_auth₂ Hfront_lb").
   Qed.
-
-  Opaque producer₁'.
-  Opaque producer₂'.
   Opaque consumer₁'.
   Opaque consumer₂'.
 

@@ -414,6 +414,7 @@ Section sstore_G.
       )
     ".
 
+  #[local] Zoo derive Timeless for waiters۰auth.
   Zoo derive Timeless for sstore۰model.
   Zoo derive Timeless for sstore۰scanner.
 
@@ -681,9 +682,6 @@ Section sstore_G.
     rewrite dom_insert_L big_sepS_insert; first (apply not_elem_of_dom; done).
     iFrame.
   Qed.
-
-  #[local] Zoo derive Timeless for waiters۰auth.
-
   Opaque waiters۰auth'.
 
   #[local] Lemma refs۰invｰacc {γ ι refs g vs ws ipast iprophs} r ρ :

@@ -356,6 +356,7 @@ Section rcfd۰G.
       apply gmultisetｰelem_ofｰsizeｰnonempty in Hq. lia.
     - rewrite (gmultiset_disj_union_difference' q qs) // gmultiset_set_fold_disj_union gmultiset_set_fold_singleton // in Hqs.
   Qed.
+  Opaque tokens۰auth'.
 
   #[local] Lemma lstateｰalloc owned :
     ⊢ |==>
@@ -472,8 +473,6 @@ Section rcfd۰G.
     iDestruct (auth_mono۰lbｰvalid with "Hauth Hlb") as %H%lstepｰrtcｰmeasure.
     exfalso. simpl in H. lia.
   Qed.
-
-  Opaque tokens۰auth'.
 
   #[local] Lemma rcfd۰ownerｰelim l γ :
     l ↪ γ -∗

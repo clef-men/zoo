@@ -254,6 +254,7 @@ Section svar_G.
       )
     ".
 
+  #[local] Zoo derive Timeless for waiters۰auth.
   Zoo derive Timeless for svar۰model.
   Zoo derive Timeless for svar۰scanner.
 
@@ -510,13 +511,6 @@ Section svar_G.
     rewrite dom_insert_L big_sepS_insert; first (apply not_elem_of_dom; done).
     iFrame.
   Qed.
-
-  #[local] Instance waiters۰authｰtimeless γ waiters :
-    Timeless (waiters۰auth γ waiters).
-  Proof.
-    apply _.
-  Qed.
-
   Opaque waiters۰auth'.
 
   Lemma svar٠makeｰspec ι v :

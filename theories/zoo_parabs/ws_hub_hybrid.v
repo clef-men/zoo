@@ -343,7 +343,6 @@ Section ws_hub_hybrid۰G.
     iMod (ghost_listｰupdateｰat Empty with "Hauth Hat") as "($ & $)".
     iSteps. simp_length.
   Qed.
-
   Opaque emptiness۰auth'.
 
   Lemma ws_hub_hybrid۰invｰagree t ι sz1 sz2 :

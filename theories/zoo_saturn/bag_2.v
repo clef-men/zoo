@@ -310,6 +310,7 @@ Section bag_2۰G.
     rewrite /descriptor۰to_producer Hdescr_queue.
     setoid_rewrite (producer۰nameｰeqｰalt _ producer) => //.
   Qed.
+  Opaque queues۰auth'.
 
   #[local] Lemma modelｰalloc :
     ⊢ |==>
@@ -341,8 +342,6 @@ Section bag_2۰G.
   Proof.
     apply twinsｰupdate.
   Qed.
-
-  Opaque queues۰auth'.
 
   Lemma bag_2۰modelｰexclusive γ vss1 vss2 :
     bag_2۰model γ vss1 -∗

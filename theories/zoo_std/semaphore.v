@@ -144,7 +144,6 @@ Section semaphore۰G.
     iDestruct ("H" with "[%]") as "(_ & Hexcl_2)"; first lia.
     iApply (exclｰexclusive with "Hexcl_1 Hexcl_2").
   Qed.
-
   Opaque tokens۰auth.
   Opaque tokens۰frag.
 

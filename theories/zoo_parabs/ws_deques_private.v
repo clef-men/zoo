@@ -425,7 +425,6 @@ Section ws_deques_private۰G.
     iMod (ghost_listｰupdateｰat with "Hauth Hat") as "($ & $)".
     iPureIntro. simp_length.
   Qed.
-
   Opaque models۰auth'.
 
   #[local] Lemma ownerｰalloc sz :
@@ -477,7 +476,6 @@ Section ws_deques_private۰G.
     iMod (twinsｰupdate with "Htwin₁ Htwin₂") as "(Htwin₁ & Htwin₂)".
     iSteps.
   Qed.
-
   Opaque owner₁'.
   Opaque owner₂'.
 
@@ -610,7 +608,6 @@ Section ws_deques_private۰G.
     iDestruct "Hgeneration" as "(Hgeneration_1 & Hgeneration_2)".
     iSteps.
   Qed.
-
   Opaque channels۰waiting'.
   Opaque channels۰sender'.
   Opaque channels۰receiver'.

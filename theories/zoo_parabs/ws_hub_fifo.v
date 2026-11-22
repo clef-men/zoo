@@ -224,7 +224,6 @@ Section ws_hub_fifo۰G.
     iIntros "(:owner_ =1) (:owner_ =2)". simp.
     iApply (exclｰexclusive with "Howner1 Howner2").
   Qed.
-
   Opaque owner'.
 
   #[local] Lemma emptinessｰalloc sz :
@@ -293,7 +292,6 @@ Section ws_hub_fifo۰G.
     iMod (ghost_listｰupdateｰat Empty with "Hauth Hat") as "($ & $)".
     iSteps. simp_length.
   Qed.
-
   Opaque emptiness۰auth'.
 
   Lemma ws_hub_fifo۰invｰagree t ι sz1 sz2 :

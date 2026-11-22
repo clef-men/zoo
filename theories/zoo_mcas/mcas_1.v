@@ -653,6 +653,7 @@ Section mcas_1۰G.
     iMod (twinsｰupdate with "Hmodel₁ Hmodel₂") as "(Hmodel₁ & Hmodel₂)".
     iFrameSteps.
   Qed.
+  Opaque model₂'.
 
   #[local] Lemma lstatusｰalloc lstatus :
     ⊢ |==>
@@ -822,6 +823,8 @@ Section mcas_1۰G.
     iMod (historyｰupdate with "Hhistory_auth Hcasn1_meta Hlstatus1_lb") as "($ & $)"; [done.. |].
     iSteps.
   Qed.
+  Opaque history۰auth'.
+  Opaque history۰lb.
 
   #[local] Lemma lockｰalloc :
     ⊢ |==>
@@ -917,10 +920,6 @@ Section mcas_1۰G.
   Proof.
     apply exclｰexclusive.
   Qed.
-
-  Opaque model₂'.
-  Opaque history۰auth'.
-  Opaque history۰lb.
 
   Lemma mcas_1۰loc۰modelｰexclusive loc v1 v2 :
     mcas_1۰loc۰model loc v1 -∗

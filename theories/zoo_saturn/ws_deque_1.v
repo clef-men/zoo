@@ -688,7 +688,6 @@ Section ws_deque_1۰G.
     iMod (twinsｰupdate with "Howner₁ Howner₂") as "(Howner₁ & Howner₂)".
     iSteps.
   Qed.
-
   Opaque owner₁'.
 
   #[local] Lemma frontｰalloc :
@@ -899,7 +898,6 @@ Section ws_deque_1۰G.
     - iDestruct (front۰lbｰvalid with "Hfront_auth Hfront_lb") as %?.
       iPureIntro. lia.
   Qed.
-
   Opaque owner۰cache.
 
   Lemma ws_deque_1۰modelｰexclusive γ vs1 vs2 :

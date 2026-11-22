@@ -654,6 +654,8 @@ Section queue_mpmc_2۰G.
     iMod (auth_monoｰupdate' with "Hauth") as "$"; first eauto.
     iSteps.
   Qed.
+  Opaque state۰auth.
+  Opaque state۰at.
 
   #[local] Lemma frontｰalloc :
     ⊢ |==>
@@ -681,9 +683,6 @@ Section queue_mpmc_2۰G.
   Proof.
     apply auth_nat_maxｰupdate. lia.
   Qed.
-
-  Opaque state۰auth.
-  Opaque state۰at.
 
   #[local] Lemma inv۰statusｰweaken γ backs i status vs_front i_back back vs_back vs :
     inv۰status true γ backs i status vs_front i_back back vs_back vs ⊢

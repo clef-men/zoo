@@ -587,6 +587,7 @@ Section ws_bdeque_1۰G.
     iMod (twinsｰupdate with "Howner₁ Howner₂") as "(Howner₁ & Howner₂)".
     iSteps.
   Qed.
+  Opaque owner₁'.
 
   #[local] Lemma frontｰalloc :
     ⊢ |==>
@@ -720,8 +721,6 @@ Section ws_bdeque_1۰G.
   Proof.
     apply twinsｰupdate.
   Qed.
-
-  Opaque owner₁'.
 
   Lemma ws_bdeque_1۰modelｰvalid γ ι cap vs :
     ws_bdeque_1۰inv γ ι cap -∗

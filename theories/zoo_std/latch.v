@@ -193,7 +193,6 @@ Section latch_G.
   Proof.
     apply auth_dgsetｰupdateｰdealloc.
   Qed.
-
   Opaque tokens۰auth'.
   Opaque tokens۰at'.
 
@@ -226,7 +225,6 @@ Section latch_G.
   Proof.
     apply ghost_map_delete.
   Qed.
-
   Opaque receipts۰auth'.
   Opaque receipts۰at'.
 
