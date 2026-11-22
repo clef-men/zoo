@@ -332,6 +332,23 @@ Statements are laid out one item per line:
   ) as Helts.
   ```
 
+  A multi-line pure statement does not always need a line break after `⌜`: its first line may follow `⌜` on the same line, after a space, so that it lines up with the following lines, which are indented by two spaces. The closing `⌝` stays on its own line. This is the same as `( if b then` in an Iris definition (see below):
+
+  ```coq
+  ⌜ front_cache' = front_cache ∧
+    back = (front_cache + cap)%nat
+  ⌝
+  ```
+
+  ```coq
+  ⌜ if b then
+      back < front_cache' + cap
+    else
+      front_cache' = front_cache ∧
+      back = (front_cache + cap)%nat
+  ⌝
+  ```
+
 - Conjunctions put one conjunct per line, `∧` ending each line but the last; as a compound conclusion, they are indented:
 
   ```coq

@@ -11,6 +11,7 @@ Require Import zoo.options.
 
 Zoo type t := mutable
   { front
+  ; front_cache
   ; back
   ; data
   ; proph

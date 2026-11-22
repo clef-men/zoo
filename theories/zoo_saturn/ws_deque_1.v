@@ -17,7 +17,7 @@ Require Import zoo_saturn.ws_deque_1__types.
 Require Import zoo.options.
 
 Implicit Type b : bool.
-Implicit Type front back : nat.
+Implicit Type front front_cache back : nat.
 Implicit Type id : identifier.
 Implicit Type v backoff : val.
 Implicit Type us vs ws hist priv : list val.
@@ -470,13 +470,42 @@ Section ws_deque_1۰G.
     " Hmodel₁{_{}}
     ".
 
-  #[local] Definition owner' γ stable back data cap ws i us : iProp Σ :=
+  #[local] Definition owner۰cache γ back cap front_cache : iProp Σ :=
+      ⌜back ≤ front_cache + cap⌝
+    ∨ ∃ front,
+      front۰lb γ front ∗
+      ⌜back < front + cap⌝.
+  #[local] Instance : CustomIpat "owner۰cache" :=
+    " [ %
+      | ( %front{}
+        & #Hfront_lb
+        & %
+        )
+      ]
+    ".
+
+  Variant owner۰flag :=
+    | OwnerNormal
+    | OwnerPop.
+  #[local] Definition owner۰1 flag γ stable back data cap ws front_cache i us : iProp Σ :=
     owner₁ γ stable back data cap ws ∗
+    γ.(ws_deque_1۰name۰self).[front_cache] ↦ #front_cache ∗
+    front۰lb γ front_cache ∗
+    owner۰cache γ (if flag is OwnerPop then ˖back else back) cap front_cache ∗
     array۰cslice data cap i (DfracOwn (1/2)) us ∗
     ⌜0 < cap⌝ ∗
     ⌜length us = cap⌝.
-  #[local] Instance : CustomIpat "owner'" :=
+  #[local] Instance : CustomIpat "owner۰1" :=
     " ( Howner₁{_{}}
+      & Ht_front_cache{_{}}
+      & { {!} _
+        ; #Hfront_lb_cache_{}
+        ; #Hfront_lb_cache
+        }
+      & { {!} _
+        ; #Hcache_{}
+        ; #Hcache
+        }
       & Hdata_cslice₂{_{}}
       & { {!} _
         ; %Hcap{}
@@ -488,13 +517,19 @@ Section ws_deque_1۰G.
         }
       )
     ".
+  #[local] Definition owner۰2 :=
+    owner۰1 OwnerNormal.
+  #[local] Instance : CustomIpat "owner۰2" :=
+    " (:owner۰1)
+    ".
   Please Definition ws_deque_1۰owner γ ws : iProp Σ :=
-    ∃ back data cap i us,
-    owner' γ Stable back data cap ws i us.
+    ∃ back data cap front_cache i us,
+    owner۰2 γ Stable back data cap ws front_cache i us.
   #[local] Instance : CustomIpat "owner" :=
     " ( %back{}
       & %data{}
       & %cap{}
+      & %front_cache{_{}}
       & %i{}
       & %us{}
       & Howner{_{}}
@@ -504,6 +539,7 @@ Section ws_deque_1۰G.
   Zoo derive Timeless for ws_deque_1۰model.
   Zoo derive Timeless for ws_deque_1۰owner.
 
+  #[local] Zoo derive Persistent for owner۰cache.
   Zoo derive Persistent for ws_deque_1۰inv.
 
   #[local] Lemma modelｰownerｰalloc data cap :
@@ -652,6 +688,8 @@ Section ws_deque_1۰G.
     iMod (twinsｰupdate with "Howner₁ Howner₂") as "(Howner₁ & Howner₂)".
     iSteps.
   Qed.
+
+  Opaque owner₁'.
 
   #[local] Lemma frontｰalloc :
     ⊢ |==>
@@ -826,7 +864,43 @@ Section ws_deque_1۰G.
     apply mono_gmultisetｰinsert.
   Qed.
 
-  Opaque owner₁'.
+  #[local] Lemma owner۰cacheｰintro₁ γ back cap front_cache :
+    back ≤ front_cache + cap →
+    ⊢ owner۰cache γ back cap front_cache.
+  Proof.
+    iIntros "%".
+    iLeft. iSteps.
+  Qed.
+  #[local] Lemma owner۰cacheｰintro₂ γ back cap front_cache front :
+    back < front + cap →
+    front۰lb γ front ⊢
+    owner۰cache γ back cap front_cache.
+  Proof.
+    iIntros "% #Hfront_lb".
+    iRight. iSteps.
+  Qed.
+  #[local] Lemma owner۰cacheｰle {γ back1 cap front_cache} back2 :
+    back2 ≤ back1 →
+    owner۰cache γ back1 cap front_cache ⊢
+    owner۰cache γ back2 cap front_cache.
+  Proof.
+    iIntros "% (:owner۰cache)".
+    - iLeft. iPureIntro. lia.
+    - iRight. iFrame "#". iPureIntro. lia.
+  Qed.
+  #[local] Lemma owner۰cacheｰvalid γ back cap front_cache front :
+    front_cache < front →
+    front۰auth γ front -∗
+    owner۰cache γ back cap front_cache -∗
+    ⌜back < front + cap⌝.
+  Proof.
+    iIntros "% Hfront_auth (:owner۰cache =')".
+    - iPureIntro. lia.
+    - iDestruct (front۰lbｰvalid with "Hfront_auth Hfront_lb") as %?.
+      iPureIntro. lia.
+  Qed.
+
+  Opaque owner۰cache.
 
   Lemma ws_deque_1۰modelｰexclusive γ vs1 vs2 :
     ws_deque_1۰model γ vs1 -∗
@@ -836,12 +910,12 @@ Section ws_deque_1۰G.
     apply model₁ｰexclusive.
   Qed.
 
-  #[local] Lemma owner'ｰrebase {γ stable back data cap ws i1 us} i2 :
-    owner' γ stable back data cap ws i1 us ⊢
+  #[local] Lemma owner۰2ｰrebase {γ stable back data cap ws front_cache i1 us} i2 :
+    owner۰2 γ stable back data cap ws front_cache i1 us ⊢
       ∃ us,
-      owner' γ stable back data cap ws i2 us.
+      owner۰2 γ stable back data cap ws front_cache i2 us.
   Proof.
-    iIntros "(:owner')".
+    iIntros "(:owner۰2)".
     iDestruct (array۰csliceｰrebase i2 with "Hdata_cslice₂") as "(%us' & %n & -> & Hdata_cslice₂ & _)"; [done.. |].
     iSteps. simp_length.
   Qed.
@@ -882,8 +956,8 @@ Section ws_deque_1۰G.
     False.
   Proof.
     iIntros "(:owner =1) (:owner =2)".
-    iDestruct "Howner_1" as "(:owner' =1)".
-    iDestruct "Howner_2" as "(:owner' =2)".
+    iDestruct "Howner_1" as "(:owner۰2 =1)".
+    iDestruct "Howner_2" as "(:owner۰2 =2)".
     iApply (owner₁ｰexclusive with "Howner₁_1 Howner₁_2").
   Qed.
   Lemma ws_deque_1ｰownerｰmodel γ ws vs :
@@ -892,7 +966,7 @@ Section ws_deque_1۰G.
     ⌜vs `suffix_of` ws⌝.
   Proof.
     iIntros "(:owner =1) (:model =2)".
-    iDestruct "Howner_1" as "(:owner' =1)".
+    iDestruct "Howner_1" as "(:owner۰2 =1)".
     iApply (model₁ｰvalid with "Howner₁_1 Hmodel₁_2").
   Qed.
 
@@ -1042,7 +1116,7 @@ Section ws_deque_1۰G.
     iEval (rewrite rotationｰreplicate) in "Hdata_cslice".
     iDestruct "Hdata_cslice" as "(Hdata_cslice₁ & Hdata_cslice₂)".
 
-    wp۰block t as "Ht_front Ht_back Ht_data #Ht_proph".
+    wp۰block t as "Ht_front Ht_front_cache Ht_back Ht_data #Ht_proph".
 
     iMod modelｰownerｰalloc as "(%γ_model & %γ_owner & Hmodel₁ & Hmodel₂ & Howner₁ & Howner₂)".
     iMod frontｰalloc as "(%γ_front & Hfront_auth)".
@@ -1061,6 +1135,9 @@ Section ws_deque_1۰G.
       ; ws_deque_1۰name۰winner := γ_winner
       ; ws_deque_1۰name۰datas := γ_datas
       |}.
+
+    iDestruct (front۰lbｰget γ with "Hfront_auth") as "#Hfront_lb".
+    iDestruct (owner۰cacheｰintro₁ γ 1 min_capacity 1) as "#Hcache"; first lia.
 
     iApply ("HΦ" $! γ).
     iFrame "#∗". iSplitL. 2: iSteps.
@@ -1484,20 +1561,20 @@ Section ws_deque_1۰G.
       iApply (lc_fupd_elim_later with "H£ HΦ Hwinner_pop").
   Qed.
 
-  #[local] Lemma array٠unsafe_csetｰspecｰowner γ back data cap ws us front v :
+  #[local] Lemma array٠unsafe_csetｰspecｰowner γ back data cap ws front_cache us front v :
     back < front + cap →
     {{{
       inv' γ ∗
-      owner' γ Stable back data cap ws back us ∗
+      owner۰2 γ Stable back data cap ws front_cache back us ∗
       front۰lb γ front
     }}}
       array٠unsafe_cset data #back v
     {{{
       RET ();
-      owner' γ Stable back data cap ws back (<[0 := v]> us)
+      owner۰2 γ Stable back data cap ws front_cache back (<[0 := v]> us)
     }}}.
   Proof.
-    iIntros "% %Φ ((:inv') & (:owner') & #Hfront_lb) HΦ".
+    iIntros "% %Φ ((:inv') & (:owner۰2) & #Hfront_lb) HΦ".
 
     iApply wpｰfupd.
     awp۰apply (array٠unsafe_csetｰspecｰatomicｰcell with "[//]") without "HΦ".
@@ -1528,7 +1605,7 @@ Section ws_deque_1۰G.
       iDestruct ("Hdata_cslice₂" with "Hdata_back₂") as "Hdata_cslice₂".
       iEval (rewrite list_insert_id //) in "Hdata_cslice₂".
 
-      iSplitR "Howner₁ Hdata_cslice₂". { iFrameSteps. }
+      iSplitR "Howner₁ Ht_front_cache Hdata_cslice₂". { iFrameSteps. }
       iSteps.
 
     - iIntros "(Hdata_back₁ & Hdata_back₂) !>".
@@ -1537,7 +1614,7 @@ Section ws_deque_1۰G.
 
       iDestruct ("Hdata_cslice₂" with "Hdata_back₂") as "Hdata_cslice₂".
 
-      iSplitR "Howner₁ Hdata_cslice₂".
+      iSplitR "Howner₁ Ht_front_cache Hdata_cslice₂".
       { iFrameSteps.
         - iPureIntro. simp_length.
         - iExists state1.
@@ -1801,7 +1878,7 @@ Section ws_deque_1۰G.
     >>>.
   Proof.
     iIntros "%Φ ((:inv) & (:owner)) HΦ".
-    iDestruct "Howner" as "(:owner')".
+    iDestruct "Howner" as "(:owner۰2)".
 
     wp۰rec.
 
@@ -1816,7 +1893,7 @@ Section ws_deque_1۰G.
     iMod (owner₁ｰupdate with "Howner₁ Hmodel₁ Hmodel₂") as "(Howner₁ & Hmodel₁ & Hmodel₂)".
     iMod ("HΦ" with "[$Hmodel₁ //]") as "HΦ".
 
-    iSplitR "Howner₁ Hdata_cslice₂ HΦ". { iFrameSteps. }
+    iSplitR "Howner₁ Ht_front_cache Hdata_cslice₂ HΦ". { iFrameSteps. }
     iIntros "!> {%- Hcap Hus Hvs1 Hback}".
 
     wp۰apply (backｰspec with "[$Howner₁]") as "Howner₁"; first iSteps.
@@ -1872,43 +1949,95 @@ Section ws_deque_1۰G.
     >>>.
   Proof.
     iIntros "%Φ ((:inv) & (:owner)) HΦ".
-    rename us into us0. iDestruct (owner'ｰrebase with "Howner") as "(%us & (:owner'))".
+    rename us into us0. iDestruct (owner۰2ｰrebase back with "Howner") as "(%us & (:owner۰2))".
 
     wp۰rec.
     wp۰apply+ (backｰspec with "[$]") as "Howner₁".
     wp۰apply+ (dataｰspecｰowner with "[$]") as "Howner₁".
     wp۰apply+ (array٠sizeｰspecｰcslice with "Hdata_cslice₂") as "Hdata_cslice₂".
-    wp۰pures.
+    wp۰load. wp۰pures.
 
-    wp۰bind (_.{front})%E.
-    iInv "Hinv" as "(:inv۰inner =1)".
-    wp۰load.
-    iDestruct (ownerｰagree with "Howner₁ Howner₂") as %(<- & <- & <- & <-).
-    iDestruct (front۰lbｰget with "Hfront_auth") as "#Hfront_lb".
-    iSplitR "Howner₁ Hdata_cslice₂ HΦ". { iFrameSteps. }
-    iIntros "!> {%- Hcap Hus Hvs1 Hdata1}".
+    wp۰bind (_ 𝗼𝗿 _)%E.
+    wp۰apply (wpｰwand (λ res,
+      ∃ b front_cache',
+      ⌜res = #b⌝ ∗
+      γ.(ws_deque_1۰name۰self).[front_cache] ↦ #front_cache' ∗
+      front۰lb γ front_cache' ∗
+      owner₁ γ Stable back data cap ws ∗
+      ⌜ if b then
+          back < front_cache' + cap
+        else
+          front_cache' = front_cache ∧
+          back = (front_cache + cap)%nat
+      ⌝
+    )%I with "[Howner₁ Ht_front_cache]") as (res) "{Hfront_lb_cache Hcache} (%b & %front_cache' & -> & Ht_front_cache & #Hfront_lb_cache & Howner₁ & %Hif)".
+    { case_bool_decide; wp۰pures.
 
-    wp۰pures.
+      - iFrameSteps.
+
+      - wp۰rec.
+
+        wp۰bind (_.{front})%E.
+        wp۰apply (wpｰwand (λ res,
+          ∃ front,
+          ⌜res = #front⌝ ∗
+          front۰lb γ front ∗
+          owner₁ γ Stable back data cap ws ∗
+          ⌜ if bool_decide (front_cache < front) then
+              back < front + cap
+            else
+              front = front_cache ∧
+              back = (front + cap)%nat
+          ⌝
+        )%I with "[Howner₁]") as (res) "(%front & -> & #Hfront_lb & Howner₁ & %Hif)".
+        { iInv "Hinv" as "(:inv۰inner =1)".
+          wp۰load.
+          iDestruct (ownerｰagree with "Howner₁ Howner₂") as %(<- & <- & <- & <-).
+          iDestruct (front۰lbｰget with "Hfront_auth") as "#Hfront_lb".
+          iDestruct (front۰lbｰvalid with "Hfront_auth Hfront_lb_cache") as %?.
+          iDestruct (inv۰stateｰStable with "Hstate") as %(_ & ?); first done.
+          iAssert ⌜
+            if bool_decide (front_cache < front1) then
+              back < front1 + cap
+            else
+              front1 = front_cache ∧
+              back = (front1 + cap)%nat
+          ⌝%I as %?.
+          { case_bool_decide.
+            - iApply (owner۰cacheｰvalid with "Hfront_auth Hcache"); first done.
+            - iPureIntro. lia.
+          }
+          iSplitR "Howner₁". { iFrameSteps. }
+          iSteps.
+        }
+
+        wp۰store. wp۰pures.
+
+        iExists (bool_decide (front_cache < front)), front. iFrame "#∗". iPureIntro. split.
+        + erewrite bool_decide_ext; [done | lia].
+        + case_bool_decide; naive_solver.
+    }
 
     wp۰bind (𝗶𝗳 _ 𝘁𝗵𝗲𝗻 _ 𝗲𝗹𝘀𝗲 _)%E.
     wp۰apply (wpｰwand (λ _,
       ∃ data cap us,
-      ⌜back < front1 + cap⌝ ∗
+      ⌜back < front_cache' + cap⌝ ∗
       ⌜us !! 0 = Some v⌝ ∗
-      owner' γ Stable back data cap ws back us
-    )%I with "[Howner₁ Hdata_cslice₂]") as (res) "{%} (%data & %cap & %us & % & %Hus_lookup & (:owner'))".
-    { case_bool_decide; wp۰pures.
+      owner۰2 γ Stable back data cap ws front_cache' back us
+    )%I with "[Howner₁ Ht_front_cache Hdata_cslice₂]") as (res) "{%} {Hfront_lb_cache} (%data & %cap & %us & % & %Hus_lookup & (:owner۰2))".
+    { destruct b; wp۰pures.
 
-      - wp۰apply (array٠unsafe_csetｰspecｰowner with "[$Howner₁ $Hdata_cslice₂ $Hfront_lb]") as "(:owner' !=)"; [lia | iSteps |].
+      - iDestruct (owner۰cacheｰintro₁ γ back cap front_cache') as "#Hcache"; first lia.
+        wp۰apply (array٠unsafe_csetｰspecｰowner with "[$Howner₁ $Ht_front_cache $Hdata_cslice₂ $Hfront_lb_cache]") as "(:owner۰2 !=)"; [done | iSteps |].
 
         iFrameSteps; iPureIntro.
         { apply list_lookup_insert_eq; first lia. }
         { simp_length. }
 
-      - assert (length priv1 = 0) as ->%nil_length_inv by lia.
+      - destruct Hif as (-> & Hif).
         iEval (rewrite Z.shiftl_mul_pow2 //).
 
-        iDestruct (array۰csliceｰreshape front1 with "Hdata_cslice₂") as "(%vs & %priv & % & % & Hdata_cslice₂ & _)"; [lia.. |].
+        iDestruct (array۰csliceｰreshape front_cache with "Hdata_cslice₂") as "(%vs & %priv & % & % & Hdata_cslice₂ & _)"; [lia.. |].
         wp۰apply (array٠unsafe_cgrowｰspec with "Hdata_cslice₂") as (data') "(Hdata_cslice₂ & Hdata'_cslice)"; [simp_length; lia.. |].
 
         wp۰apply+ (array٠unsafe_csetｰspec with "Hdata'_cslice") as "Hdata'_cslice".
@@ -1920,6 +2049,7 @@ Section ws_deque_1۰G.
         iApply (array۰csliceｰrotationｰrightｰsmall₁' back cap) in "Hdata'_cslice₂"; [simp_length; lia.. |].
         iEval (rewrite /rotation drop_app_length'; first lia) in "Hdata'_cslice₂".
         iEval (rewrite take_app_length'; first lia) in "Hdata'_cslice₂".
+        iDestruct (owner۰cacheｰintro₁ γ back ₊(⁺cap * 2 ^ 1) front_cache) as "#Hcache"; first lia.
         iFrameSteps; iPureIntro.
         { rewrite -insert_app_l.
           { simp_length. lia. }
@@ -1938,7 +2068,7 @@ Section ws_deque_1۰G.
     iDestruct (ownerｰagree with "Howner₁ Howner₂") as %(<- & <- & <- & <-).
     iMod (ownerｰupdate Stable ˖back data cap with "Howner₁ Howner₂") as "(Howner₁ & Howner₂)".
     iDestruct (inv۰stateｰStable with "Hstate") as "(%Hstate2 & %)"; first done.
-    iDestruct (front۰lbｰvalid with "Hfront_auth Hfront_lb") as %?.
+    iDestruct (front۰lbｰvalid with "Hfront_auth Hfront_lb_cache") as %?.
 
     iAssert ⌜head priv2 = Some v⌝%I as %(priv2' & ->)%head_Some.
     { iDestruct (array۰csliceｰrotationｰrightｰsmall₁' back (length vs2) with "Hdata2_cslice₁") as "Hdata_cslice₁"; [simp_length; lia.. |].
@@ -1955,7 +2085,7 @@ Section ws_deque_1۰G.
     iMod (modelｰpush v with "Howner₁ Hmodel₁ Hmodel₂") as "(Howner₁ & Hmodel₁ & Hmodel₂)".
     iMod ("HΦ" with "[$Hmodel₁ //]") as "HΦ".
 
-    iSplitR "Howner₁ Hdata_cslice₂ HΦ".
+    iSplitR "Howner₁ Ht_front_cache Hdata_cslice₂ HΦ".
     { iExists Nonempty.
       destruct Hstate2 as [-> | ->].
 
@@ -1971,6 +2101,7 @@ Section ws_deque_1۰G.
         + simp_length/=. lia.
         + rewrite hdｰapp //; first lia.
     }
+    iDestruct (owner۰cacheｰintro₁ γ ˖back cap front_cache') as "{Hcache} #Hcache"; first lia.
     iSteps.
   Qed.
 
@@ -2100,11 +2231,11 @@ Section ws_deque_1۰G.
     | PopEmptyishWinner v
     | PopEmptyishLoser
     | PopSuperempty.
-  #[local] Lemma ws_deque_1٠pop₁ｰspec {γ} (state : pop_state) stable back (back_ : Z) data cap ws us id :
+  #[local] Lemma ws_deque_1٠pop₁ｰspec {γ} (state : pop_state) stable back (back_ : Z) data cap ws front_cache us id :
     back_ = back →
     {{{
       inv' γ ∗
-      owner' γ stable back data cap ws back us ∗
+      owner۰1 OwnerPop γ stable back data cap ws front_cache back us ∗
       match state with
       | PopNonempty v =>
           ⌜stable = Stable⌝ ∗
@@ -2127,9 +2258,9 @@ Section ws_deque_1۰G.
     }}}
       ws_deque_1٠pop₁ γ #id #back_
     {{{
-      o back data cap i us
+      o back data cap front_cache i us
     , RET o;
-      owner' γ Stable back data cap ws i us ∗
+      owner۰2 γ Stable back data cap ws front_cache i us ∗
       match state with
       | PopNonempty v =>
           ⌜o = Some v⌝
@@ -2142,7 +2273,7 @@ Section ws_deque_1۰G.
       end
     }}}.
   Proof.
-    iIntros (->) "%Φ ((:inv') & (:owner') & H) HΦ".
+    iIntros (->) "%Φ ((:inv') & (:owner۰1) & H) HΦ".
 
     wp۰rec. wp۰pures.
     destruct state.
@@ -2156,7 +2287,9 @@ Section ws_deque_1۰G.
       wp۰pures.
       case_bool_decide as Hbranch; wp۰pures.
 
-      + wp۰apply (dataｰspecｰowner with "[$]") as "Howner₁".
+      + iDestruct (owner۰cacheｰle back with "Hcache") as "{Hcache} #Hcache"; first lia.
+
+        wp۰apply (dataｰspecｰowner with "[$]") as "Howner₁".
         wp۰apply+ (array٠sizeｰspecｰcslice with "Hdata_cslice₂") as "Hdata_cslice₂".
         rewrite ws_deque_1٠min_capacityｰunfold.
         wp۰pures.
@@ -2166,9 +2299,9 @@ Section ws_deque_1۰G.
           array۰cslice data cap back (DfracOwn (1/2)) us ∗
           ( array۰cslice data cap back (DfracOwn (1/2)) us -∗
               ∃ data' cap' us',
-              owner' γ Stable back data' cap' ws back us'
+              owner۰2 γ Stable back data' cap' ws front_cache back us'
           )
-        )%I with "[Howner₁ Hdata_cslice₂]") as (res) "(Hdata_cslice₂ & Howner)".
+        )%I with "[Howner₁ Ht_front_cache Hdata_cslice₂]") as (res) "(Hdata_cslice₂ & Howner)".
         { case_bool_decide; wp۰pures; last iFrameSteps.
           iEval (rewrite Z.shiftr_div_pow2 //).
 
@@ -2181,6 +2314,8 @@ Section ws_deque_1۰G.
           iDestruct ("Hdata_cslice₂_rebase" with "Hdata_cslice₂") as "$".
           iIntros "_".
           iDestruct (array۰csliceｰrebase back with "Hdata'_cslice₂") as "(% & %n & -> & $ & _)"; [simp_length; lia.. |].
+          iDestruct (owner۰cacheｰintro₂ γ back ₊(⁺cap `div` 2 ^ 1) front_cache front2 with "Hfront_lb_1") as "{Hcache} #Hcache".
+          { pose proof min_capacityｰnonzero. lia. }
           iFrameSteps. iPureIntro. simp_length. lia.
         }
 
@@ -2189,11 +2324,13 @@ Section ws_deque_1۰G.
 
       + replace front2 with back by lia.
 
-        wp۰load.
+        wp۰store. wp۰load.
         wp۰apply+ (resolveｰspecｰEmpty with "[$]") as "(Howner₁ & #Hfront_lb_2)".
         wp۰apply+ (set_backｰspecｰSuperempty with "[$]") as "Howner₁"; [lia.. |].
         wp۰apply+ (dataｰspecｰowner with "[$]") as "Howner₁".
         wp۰apply (array٠unsafe_cgetｰspec with "Hdata_cslice₂") as "Hdata_cslice₂"; [done.. | lia |].
+        iEval (rewrite (_ : (⁺back + 1)%Z = ⁺˖back); [lia |]) in "Ht_front_cache".
+        iDestruct (owner۰cacheｰintro₁ γ ˖back cap ˖back) as "{Hcache} #Hcache"; first lia.
         iSteps.
 
     - iDestruct "H" as "(-> & %Hus_lookup & Hwinner_steal)".
@@ -2204,11 +2341,13 @@ Section ws_deque_1۰G.
       rewrite bool_decide_eq_false_2; first lia.
       wp۰pures.
       rewrite bool_decide_eq_false_2; first lia.
-      wp۰load.
+      wp۰store. wp۰load.
       wp۰apply+ (resolveｰspecｰwinner۰steal with "[$]") as "#Hfront_lb".
       wp۰apply+ (set_backｰspecｰSuperempty with "[$]") as "Howner₁"; [lia.. |].
       wp۰apply+ (dataｰspecｰowner with "[$]") as "Howner₁".
       wp۰apply (array٠unsafe_cgetｰspec with "Hdata_cslice₂") as "Hdata_cslice₂"; [done.. | lia |].
+      iEval (rewrite (_ : (⁺back + 1)%Z = ⁺˖back); [lia |]) in "Ht_front_cache".
+      iDestruct (owner۰cacheｰintro₁ γ ˖back cap ˖back) as "{Hcache} #Hcache"; first lia.
       iSteps.
 
     - iDestruct "H" as "(%id_winner & %prophs & -> & #Hprophet_full & %Hloser)".
@@ -2221,9 +2360,11 @@ Section ws_deque_1۰G.
       + rewrite bool_decide_eq_false_2; first lia.
         wp۰pures.
         rewrite bool_decide_eq_false_2; first lia.
-        wp۰load.
+        wp۰store. wp۰load.
         wp۰apply+ (resolveｰspecｰloser₂ with "[$]") as "#Hfront_lb_2"; first done.
         wp۰apply+ (set_backｰspecｰSuperempty with "[$]") as "Howner₁"; [lia.. |].
+        iEval (rewrite (_ : (⁺back + 1)%Z = ⁺˖back); [lia |]) in "Ht_front_cache".
+        iDestruct (owner۰cacheｰintro₁ γ ˖back cap ˖back) as "{Hcache} #Hcache"; first lia.
         iSteps.
 
       + rewrite bool_decide_eq_true_2; first lia.
@@ -2267,7 +2408,7 @@ Section ws_deque_1۰G.
     >>>.
   Proof.
     iIntros "%Φ ((:inv) & (:owner)) HΦ".
-    rename us into us0. iDestruct (owner'ｰrebase (back - 1) with "Howner") as "(%us & (:owner'))".
+    rename us into us0. iDestruct (owner۰2ｰrebase (back - 1) with "Howner") as "(%us & (:owner۰2))".
 
     wp۰rec.
     wp۰apply (wpｰid with "[//]") as (id) "Hid".
@@ -2284,6 +2425,7 @@ Section ws_deque_1۰G.
     { iDestruct "Hstate" as "(:inv۰state۰empty =1 lazy=)".
       assert (0 < back) as Hback by lia.
       assert (length vs1 = 0) as ->%nil_length_inv by lia.
+      iDestruct (owner۰cacheｰle ˖(back - 1) with "Hcache") as "{Hcache} #Hcache"; first lia.
 
       iDestruct (front۰lbｰget with "Hfront_auth") as "#Hfront_lb".
       iMod (ownerｰupdate Unstable (back - 1) data cap with "Howner₁ Howner₂") as "(Howner₁ & Howner₂)".
@@ -2293,11 +2435,11 @@ Section ws_deque_1۰G.
       iMod (modelｰempty with "Howner₁ Hmodel₁ Hmodel₂") as "(Howner₁ & Hmodel₁ & Hmodel₂)".
       iMod ("HΦ" $! None with "[$Hmodel₁ //]") as "HΦ".
 
-      iSplitR "Howner₁ Hdata_cslice₂ HΦ".
+      iSplitR "Howner₁ Ht_front_cache Hdata_cslice₂ HΦ".
       { iExists Superempty. iFrameSteps. }
       iIntros "!> {%- Hcap Hus Hback}".
 
-      wp۰apply+ (ws_deque_1٠pop₁ｰspec PopSuperempty _ (back - 1) with "[$Howner₁ $Hdata_cslice₂]"); [lia.. | iFrameSteps |].
+      wp۰apply+ (ws_deque_1٠pop₁ｰspec PopSuperempty _ (back - 1) with "[$Howner₁ $Ht_front_cache $Hdata_cslice₂]"); [lia.. | iFrameSteps |].
       iSteps.
     }
 
@@ -2333,11 +2475,11 @@ Section ws_deque_1۰G.
         iMod (modelｰpop with "Howner₁ Hmodel₁ Hmodel₂") as "(Howner₁ & Hmodel₁ & Hmodel₂) /=".
         iMod ("HΦ" $! (Some v) with "[$Hmodel₁ //]") as "HΦ".
 
-        iSplitR "Howner₁ Hdata_cslice₂ Hwinner_steal HΦ".
+        iSplitR "Howner₁ Ht_front_cache Hdata_cslice₂ Hwinner_steal HΦ".
         { iExists Emptyish. iFrameSteps. }
         iIntros "!> {%- Hcap Hus Hback Hus_lookup}".
 
-        wp۰apply+ (ws_deque_1٠pop₁ｰspec (PopEmptyishWinner v) _ front1 with "[$Howner₁ $Hdata_cslice₂ $Hwinner_steal]"); [lia.. | iFrameSteps |].
+        wp۰apply+ (ws_deque_1٠pop₁ｰspec (PopEmptyishWinner v) _ front1 with "[$Howner₁ $Ht_front_cache $Hdata_cslice₂ $Hwinner_steal]"); [lia.. | iFrameSteps |].
         iSteps.
 
       + iDestruct "Hwinner" as "[(:winner) | Hwinner]".
@@ -2349,11 +2491,11 @@ Section ws_deque_1۰G.
           iMod (modelｰpop with "Howner₁ Hmodel₁ Hmodel₂") as "(Howner₁ & Hmodel₁ & Hmodel₂) /=".
           iMod ("HΦ" $! (Some v) with "[$Hmodel₁ //]") as "HΦ".
 
-          iSplitR "Howner₁ Hdata_cslice₂ Hwinner_steal HΦ".
+          iSplitR "Howner₁ Ht_front_cache Hdata_cslice₂ Hwinner_steal HΦ".
           { iExists Emptyish. iFrameSteps. }
           iIntros "!> {%- Hcap Hus Hus_lookup}".
 
-          wp۰apply+ (ws_deque_1٠pop₁ｰspec (PopEmptyishWinner v) _ front1 with "[$Howner₁ $Hdata_cslice₂ $Hwinner_steal]"); [lia.. | iFrameSteps |].
+          wp۰apply+ (ws_deque_1٠pop₁ｰspec (PopEmptyishWinner v) _ front1 with "[$Howner₁ $Ht_front_cache $Hdata_cslice₂ $Hwinner_steal]"); [lia.. | iFrameSteps |].
           iSteps.
         }
 
@@ -2372,15 +2514,16 @@ Section ws_deque_1۰G.
         iMod (modelｰempty with "Howner₁ Hmodel₁ Hmodel₂") as "(Howner₁ & Hmodel₁ & Hmodel₂)".
         iMod ("HΦ" $! None with "[$Hmodel₁ //]") as "HΦ".
 
-        iSplitR "Howner₁ Hdata_cslice₂ HΦ".
+        iSplitR "Howner₁ Ht_front_cache Hdata_cslice₂ HΦ".
         { iExists Emptyish. iFrameStep 7. iExists P. iSteps. }
         iIntros "!> {%- Hcap Hus Hbranch2}".
 
-        wp۰apply+ (ws_deque_1٠pop₁ｰspec PopEmptyishLoser _ front1 with "[$Howner₁ $Hdata_cslice₂]"); [lia.. | iFrameSteps |].
+        wp۰apply+ (ws_deque_1٠pop₁ｰspec PopEmptyishLoser _ front1 with "[$Howner₁ $Ht_front_cache $Hdata_cslice₂]"); [lia.. | iFrameSteps |].
         iSteps.
 
     - iMod (ownerｰupdate Stable (back - 1) data cap with "Howner₁ Howner₂") as "(Howner₁ & Howner₂)".
       iEval (rewrite -assoc) in "Hdata1_cslice₁".
+      iDestruct (owner۰cacheｰle ˖(back - 1) with "Hcache") as "{Hcache} #Hcache"; first lia.
 
       iMod "HΦ" as "(%vs & (:model) & _ & HΦ)".
       iDestruct (model۰owner₁ｰagree with "Howner₁ Hmodel₁ Hmodel₂") as %(Hsuffix & ->).
@@ -2394,13 +2537,13 @@ Section ws_deque_1۰G.
         rewrite /rotation drop_app_length //.
       }
 
-      iSplitR "Howner₁ Hdata_cslice₂ HΦ".
+      iSplitR "Howner₁ Ht_front_cache Hdata_cslice₂ HΦ".
       { iExists Nonempty. iFrameSteps.
         rewrite hdｰapp //; first lia.
       }
       iIntros "!> {%- Hcap Hus Hback Hus_lookup}".
 
-      wp۰apply+ (ws_deque_1٠pop₁ｰspec (PopNonempty v) _ (back - 1) with "[$Howner₁ $Hdata_cslice₂]"); [lia.. | iFrameSteps |].
+      wp۰apply+ (ws_deque_1٠pop₁ｰspec (PopNonempty v) _ (back - 1) with "[$Howner₁ $Ht_front_cache $Hdata_cslice₂]"); [lia.. | iFrameSteps |].
       iSteps.
   Qed.
 End ws_deque_1۰G.

@@ -11,6 +11,7 @@ Require Import zoo.options.
 
 #[qualified] Zoo type t := mutable
   { front
+  ; front_cache
   ; back
   ; data
   ; proph
@@ -21,7 +22,7 @@ Definition ws_deque_1٠min_capacity : val :=
 
 Definition ws_deque_1٠create : val :=
   𝗳𝘂𝗻 ⎽ ->
-    { 1, 1, array٠unsafe_make ws_deque_1٠min_capacity (), 𝗽𝗿𝗼𝗽𝗵 }.
+    { 1, 1, 1, array٠unsafe_make ws_deque_1٠min_capacity (), 𝗽𝗿𝗼𝗽𝗵 }.
 
 Definition ws_deque_1٠size : val :=
   𝗳𝘂𝗻 "t" ->
@@ -31,13 +32,21 @@ Definition ws_deque_1٠is_empty : val :=
   𝗳𝘂𝗻 "t" ->
     ws_deque_1٠size "t" == 0.
 
+Definition ws_deque_1٠front_cached : val :=
+  𝗳𝘂𝗻 "t" ->
+    𝗹𝗲𝘁 "front" = "t".{ws_deque_1٠front} 𝗶𝗻
+    "t" <-{ws_deque_1٠front_cache} "front" ⍮
+    "front".
+
 Definition ws_deque_1٠push : val :=
   𝗳𝘂𝗻 "t" "v" ->
     𝗹𝗲𝘁 "back" = "t".{ws_deque_1٠back} 𝗶𝗻
     𝗹𝗲𝘁 "data" = "t".{ws_deque_1٠data} 𝗶𝗻
     𝗹𝗲𝘁 "cap" = array٠size "data" 𝗶𝗻
-    𝗹𝗲𝘁 "front" = "t".{ws_deque_1٠front} 𝗶𝗻
-    𝗶𝗳 "back" < "front" + "cap" 𝘁𝗵𝗲𝗻 (
+    𝗹𝗲𝘁 "front" = "t".{ws_deque_1٠front_cache} 𝗶𝗻
+    𝗶𝗳
+      "back" < "front" + "cap" 𝗼𝗿 "front" < ws_deque_1٠front_cached "t"
+    𝘁𝗵𝗲𝗻 (
       array٠unsafe_cset "data" "back" "v"
     ) 𝗲𝗹𝘀𝗲 (
       𝗹𝗲𝘁 "new_cap" = "cap" 𝗹𝘀𝗹 1 𝗶𝗻
@@ -93,6 +102,7 @@ Definition ws_deque_1٠pop₁ : val :=
       ) ⍮
       ‘Some( array٠unsafe_cget "data" "back" )
     ) 𝗲𝗹𝘀𝗲 (
+      "t" <-{ws_deque_1٠front_cache} "front" + 1 ⍮
       𝗹𝗲𝘁 "won" =
         𝗿𝗲𝘀𝗼𝗹𝘃𝗲
           (𝗰𝗮𝘀 "t".[ws_deque_1٠front] "front" ("front" + 1))
