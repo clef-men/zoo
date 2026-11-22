@@ -8,7 +8,8 @@ Require Import examples.vertex_fibonacci__types.
 Require Import zoo.options.
 
 Implicit Type r : location.
-Implicit Type v ctx vtx : val.
+Implicit Type v ctx : val.
+Implicit Type vtx : vertex۰name.
 
 Zoo global :=
   { pool : pool
