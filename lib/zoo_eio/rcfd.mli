@@ -1,6 +1,6 @@
 type t
 
-[@@@zoo{|
+[@@@zoo.experimental{|
 predicate inv
   (t : val)
   (owned : bool)
@@ -18,7 +18,7 @@ persistent closing
 
 val make :
   Unix.file_descr -> t
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     fd
   requires
@@ -35,7 +35,7 @@ val make :
 
 val use :
   t -> (unit -> 'a) -> (Unix.file_descr -> 'a) -> 'a
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   , closed
@@ -65,7 +65,7 @@ val use :
   ensures
     Χ ?b ?res
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     owner
   arguments
@@ -92,7 +92,7 @@ val use :
   ensures
     Χ ?res
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   , closed
@@ -114,7 +114,7 @@ val use :
 
 val close :
   t -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   requires
@@ -135,7 +135,7 @@ val close :
     else
       True
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closing
   arguments
@@ -149,7 +149,7 @@ val close :
 
 val remove :
   t -> Unix.file_descr option
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   requires
@@ -174,7 +174,7 @@ val remove :
           Ψ 1
       end
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closing
   arguments
@@ -188,7 +188,7 @@ val remove :
 
 val is_open :
   t -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   requires
@@ -201,7 +201,7 @@ val is_open :
     else
       closing t
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     owner
   arguments
@@ -214,7 +214,7 @@ val is_open :
   ensures
     owner t
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closing
   arguments
@@ -228,7 +228,7 @@ val is_open :
 
 val peek :
   t -> Unix.file_descr option
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   requires
@@ -243,7 +243,7 @@ val peek :
         fd_ = fd
     end
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     owner
   arguments
@@ -256,7 +256,7 @@ val peek :
   ensures
     owner t
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closing
   arguments

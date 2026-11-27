@@ -4,7 +4,7 @@ type 'a producer
 
 type 'a consumer
 
-[@@@zoo{|
+[@@@zoo.experimental{|
 predicate inv
   (t : val)
   (ι : namespace)
@@ -26,7 +26,7 @@ predicate consumer
 
 val create :
   unit -> 'a t
-[@@zoo{|
+[@@zoo.experimental{|
   returns
     ?t
   ensures
@@ -36,7 +36,7 @@ val create :
 
 val create_producer :
   'a t -> 'a producer
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   atomically
@@ -55,7 +55,7 @@ val create_producer :
 
 val close_producer :
   'a producer -> unit
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     producer
   requires
@@ -67,7 +67,7 @@ val close_producer :
 
 val create_consumer :
   'a t -> 'a consumer
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   requires
@@ -80,7 +80,7 @@ val create_consumer :
 
 val push :
   'a producer -> 'a -> unit
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     producer
   , v
@@ -100,7 +100,7 @@ val push :
 
 val pop :
   'a t -> 'a consumer -> 'a option
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   , consumer

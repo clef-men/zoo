@@ -1,6 +1,6 @@
 type 'a t
 
-[@@@zoo{|
+[@@@zoo.experimental{|
 predicate inv
   (t : val)
   (ι : namespace)
@@ -13,7 +13,7 @@ predicate model
 
 val create :
   unit -> 'a t
-[@@zoo{|
+[@@zoo.experimental{|
   returns
     ?t
   ensures
@@ -23,7 +23,7 @@ val create :
 
 val push :
   'a t -> 'a -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   , v
@@ -38,7 +38,7 @@ val push :
   decides
     ?vs = None
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closed
   arguments
@@ -53,7 +53,7 @@ val push :
 
 val pop :
   'a t -> 'a Optional.t
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   atomically
@@ -67,7 +67,7 @@ val pop :
   returns
     Option.value Optional.Anything (Option.map (Optional.of_option ∘ head) ?vs)
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closed
   arguments
@@ -81,7 +81,7 @@ val pop :
 
 val is_closed :
   'a t -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   atomically
@@ -95,7 +95,7 @@ val is_closed :
   decides
     ?vs = None
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closed
   arguments
@@ -109,7 +109,7 @@ val is_closed :
 
 val close :
   'a t -> 'a Clist.t
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   atomically
@@ -123,7 +123,7 @@ val close :
   returns
     Option.fold Clist.Closed Clist.of_list_open ?vs
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closed
   arguments

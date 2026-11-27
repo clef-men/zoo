@@ -1,6 +1,6 @@
 type 'a t
 
-[@@@zoo{|
+[@@@zoo.experimental{|
 predicate inv
   (t : val)
   (ι : namespace)
@@ -13,7 +13,7 @@ predicate model
 
 val create :
   int -> 'a t
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     sz
   requires
@@ -27,7 +27,7 @@ val create :
 
 val push :
   'a t -> 'a -> unit
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   , v
@@ -43,7 +43,7 @@ val push :
 
 val pop :
   'a t -> 'a
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   atomically

@@ -1,6 +1,6 @@
 type 'a t
 
-[@@@zoo{|
+[@@@zoo.experimental{|
 predicate inv
   (t : val)
   (ι : namespace)
@@ -20,7 +20,7 @@ predicate closed
 
 val create :
   unit -> 'a t
-[@@zoo{|
+[@@zoo.experimental{|
   returns
     ?t
   ensures
@@ -31,7 +31,7 @@ val create :
 
 val is_empty :
   'a t -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     open
   arguments
@@ -50,7 +50,7 @@ val is_empty :
   ensures
     consumer t None
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closed
   arguments
@@ -66,7 +66,7 @@ val is_empty :
 
 val push_front :
   'a t -> 'a -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     open
   arguments
@@ -86,7 +86,7 @@ val push_front :
   ensures
     consumer t None
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closed
   arguments
@@ -111,7 +111,7 @@ val push_front :
 
 val push_back :
   'a t -> 'a -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     open
   arguments
@@ -136,7 +136,7 @@ val push_back :
     else
       True
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closed
   arguments
@@ -151,7 +151,7 @@ val push_back :
 
 val pop :
   'a t -> 'a option
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     open
   arguments
@@ -170,7 +170,7 @@ val pop :
   ensures
     consumer t None
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closed
   arguments
@@ -193,7 +193,7 @@ val pop :
 
 val close :
   'a t -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     open
   arguments
@@ -212,7 +212,7 @@ val close :
   ensures
     consumer t (Some ?vs)
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     closed
   arguments

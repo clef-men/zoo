@@ -1,6 +1,6 @@
 type 'a t
 
-[@@@zoo{|
+[@@@zoo.experimental{|
 predicate inv
   (t : val)
   (ι : namespace)
@@ -13,7 +13,7 @@ predicate model
 
 val create :
   unit -> 'a t
-[@@zoo{|
+[@@zoo.experimental{|
   returns
     ?t
   ensures
@@ -23,7 +23,7 @@ val create :
 
 val try_push :
   'a t -> 'a -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   , v
@@ -41,7 +41,7 @@ val try_push :
 
 val push :
   'a t -> 'a -> unit
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   , v
@@ -57,7 +57,7 @@ val push :
 
 val try_pop :
   'a t -> 'a Optional.t
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   atomically
@@ -84,7 +84,7 @@ val try_pop :
 
 val pop :
   'a t -> 'a option
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   atomically
@@ -101,7 +101,7 @@ val pop :
 
 val snapshot :
   'a t -> 'a Glist.t
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   atomically

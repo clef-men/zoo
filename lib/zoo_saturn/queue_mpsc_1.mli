@@ -1,6 +1,6 @@
 type 'a t
 
-[@@@zoo{|
+[@@@zoo.experimental{|
 predicate inv
   (t : val)
   (ι : namespace)
@@ -16,7 +16,7 @@ predicate consumer
 
 val create :
   unit -> 'a t
-[@@zoo{|
+[@@zoo.experimental{|
   returns
     ?t
   ensures
@@ -27,7 +27,7 @@ val create :
 
 val is_empty :
   'a t -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   atomically
@@ -47,7 +47,7 @@ val is_empty :
 
 val push :
   'a t -> 'a -> unit
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   , v
@@ -63,7 +63,7 @@ val push :
 
 val pop :
   'a t -> 'a option
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   atomically

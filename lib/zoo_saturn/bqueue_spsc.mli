@@ -1,6 +1,6 @@
 type 'a t
 
-[@@@zoo{|
+[@@@zoo.experimental{|
 predicate inv
   (t : val)
   (ι : namespace)
@@ -21,7 +21,7 @@ predicate consumer
 
 val create :
   int -> 'a t
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     cap
   requires
@@ -37,7 +37,7 @@ val create :
 
 val capacity :
   'a t -> int
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   requires
@@ -48,7 +48,7 @@ val capacity :
 
 val size :
   'a t -> int
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     producer
   arguments
@@ -67,7 +67,7 @@ val size :
   ensures
     producer t ws
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     consumer
   arguments
@@ -89,7 +89,7 @@ val size :
 
 val is_empty :
   'a t -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     producer
   arguments
@@ -108,7 +108,7 @@ val is_empty :
   ensures
     producer t ws
 |}]
-[@@zoo{|
+[@@zoo.experimental{|
   specification
     consumer
   arguments
@@ -130,7 +130,7 @@ val is_empty :
 
 val push :
   'a t -> 'a -> bool
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   , v
@@ -152,7 +152,7 @@ val push :
 
 val pop :
   'a t -> 'a option
-[@@zoo{|
+[@@zoo.experimental{|
   arguments
     t
   atomically
