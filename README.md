@@ -56,7 +56,7 @@ Then, install dependencies including [`ocaml2zoo`](https://github.com/clef-men/o
 
 ```
 opam pin add ocaml2zoo git+https://github.com/clef-men/ocaml2zoo#main --no-action --yes
-opam install ocaml2zoo $(find . -depth 1 -name '*.opam' ! -name 'rocq-*') ./rocq-zoo.opam --with-dev-setup --deps-only --yes
+opam install ocaml2zoo $(find . -maxdepth 1 -name '*.opam' ! -name 'rocq-*') ./rocq-zoo.opam --with-dev-setup --deps-only --yes
 opam install ocaml2zoo
 ```
 
@@ -108,13 +108,13 @@ opam pin add ocaml-variants git+https://github.com/clef-men/ocaml#generative_con
 Then, install dependencies with:
 
 ```
-opam install $(find . -depth 1 -name '*.opam' ! -name 'rocq-*') --deps-only --yes
+opam install $(find . -maxdepth 1 -name '*.opam' ! -name 'rocq-*') --deps-only --yes
 ```
 
 To compile benchmarks, you also need to install benchmark-only dependencies with:
 
 ```
-opam install $(find . -depth 1 -name '*.opam' ! -name 'rocq-*') --with-dev-setup --deps-only --yes
+opam install $(find . -maxdepth 1 -name '*.opam' ! -name 'rocq-*') --with-dev-setup --deps-only --yes
 ```
 
 To compile OCaml libraries (see [`lib/`](lib/)), run:
