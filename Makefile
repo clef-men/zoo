@@ -31,6 +31,7 @@ rocq-zoo :
 
 .PHONY : install
 install :
+	@ dune build @install
 	@ dune install
 
 .PHONY : doc
