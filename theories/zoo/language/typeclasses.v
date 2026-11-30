@@ -269,9 +269,9 @@ Section pure_exec.
     solve_pure_exec.
   Qed.
 
-  #[global] Instance pureｰunop op v lit :
+  #[global] Instance pureｰunary_op op v lit :
     PureExec
-      (exec۰unop op v = Some lit)
+      (exec۰unary_op op v = Some lit)
       1
       (Primitive1 (Unop op) (Val v))
       (Val $ ValLit lit).
@@ -289,12 +289,12 @@ Section pure_exec.
     solve_pure_exec.
   Qed.
 
-  #[global] Instance pureｰbinop op n1 n2 :
+  #[global] Instance pureｰbinary_op op n1 n2 :
     PureExec
       True
       1
       (Primitive2 (Binop op) (Val $ ValInt n1) (Val $ ValInt n2))
-      (Val $ ValLit $ exec۰binop op n1 n2).
+      (Val $ ValLit $ exec۰binary_op op n1 n2).
   Proof.
     solve_pure_exec.
   Qed.

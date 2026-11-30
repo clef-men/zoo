@@ -65,20 +65,20 @@ Abbreviation LitTag tag := (
 Please derive EqDecision for literal.
 Please derive Countable for literal.
 
-Variant unop :=
+Variant unary_op :=
   | UnopNeg
   | UnopMinus.
 
-Please derive EqDecision for unop.
-Please derive Countable for unop.
+Please derive EqDecision for unary_op.
+Please derive Countable for unary_op.
 
-Variant binop :=
+Variant binary_op :=
   | BinopPlus | BinopMinus | BinopMult | BinopQuot | BinopRem
   | BinopLand | BinopLor | BinopLsl | BinopLsr
   | BinopLe | BinopLt | BinopGe | BinopGt.
 
-Please derive EqDecision for binop.
-Please derive Countable for binop.
+Please derive EqDecision for binary_op.
+Please derive Countable for binary_op.
 
 Variant primitive0 :=
   | LocalGet
@@ -88,7 +88,7 @@ Please derive EqDecision for primitive0.
 Please derive Countable for primitive0.
 
 Variant primitive1 :=
-  | Unop (op : unop)
+  | Unop (op : unary_op)
   | IsImmediate
   | GetTag
   | GetSize
@@ -99,7 +99,7 @@ Please derive EqDecision for primitive1.
 Please derive Countable for primitive1.
 
 Variant primitive2 :=
-  | Binop (op : binop)
+  | Binop (op : binary_op)
   | BytesGet | BytesEqual
   | Equal
   | Alloc

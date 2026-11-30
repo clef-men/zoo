@@ -393,17 +393,17 @@ Proof.
   all: eauto.
 Qed.
 
-Lemma eraseｰexec۰unop op v lit :
-  exec۰unop op v = Some lit →
-  exec۰unop op (erase۰val v) = Some lit.
+Lemma eraseｰexec۰unary_op op v lit :
+  exec۰unary_op op v = Some lit →
+  exec۰unary_op op (erase۰val v) = Some lit.
 Proof.
   all: destruct op.
   all: destruct v as [[] | | gen tag [| v vs]].
   all: naive.
 Qed.
-Lemma eraseｰexec۰unopｰinv op v 𝑙𝑖𝑡 :
-  exec۰unop op (erase۰val v) = Some 𝑙𝑖𝑡 →
-  exec۰unop op v = Some 𝑙𝑖𝑡.
+Lemma eraseｰexec۰unary_opｰinv op v 𝑙𝑖𝑡 :
+  exec۰unary_op op (erase۰val v) = Some 𝑙𝑖𝑡 →
+  exec۰unary_op op v = Some 𝑙𝑖𝑡.
 Proof.
   all: destruct op.
   all: destruct v as [[] | | gen tag [| v vs]].
@@ -564,7 +564,7 @@ Proof.
       do 4 eexists => //=;
       eauto
         using
-          eraseｰexec۰unop,
+          eraseｰexec۰unary_op,
           erase۰exprsｰvals
         with
           zoo
@@ -675,8 +675,8 @@ Qed.
         destruct vs; first done
     | _: [] = erase۰val <$> ?vs |- _ =>
         destruct vs; last done
-    | H: exec۰unop _ (erase۰val _) = _ |- _ =>
-        apply eraseｰexec۰unopｰinv in H
+    | H: exec۰unary_op _ (erase۰val _) = _ |- _ =>
+        apply eraseｰexec۰unary_opｰinv in H
     | H: exec۰match _ _ (SubjectLoc _) _ (erase۰expr _) _ = Some _ |- _ =>
         apply (eraseｰexec۰matchｰinv _ _ (SubjectLoc _)) in H
     | H: exec۰match _ _ (SubjectBlock _ _) _ (erase۰expr _) _ = Some _ |- _ =>

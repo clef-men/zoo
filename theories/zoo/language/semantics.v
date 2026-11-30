@@ -111,7 +111,7 @@ Proof.
   destruct subj; rewrite /= Hpat; apply IH, Hbrs.
 Qed.
 
-Definition exec۰unop op v :=
+Definition exec۰unary_op op v :=
   match op, v with
   | UnopNeg, ValBool b =>
       Some $ LitBool (￢ b)
@@ -120,9 +120,9 @@ Definition exec۰unop op v :=
   | _, _ =>
       None
   end.
-#[global] Arguments exec۰unop !_ !_ / : assert.
+#[global] Arguments exec۰unary_op !_ !_ / : assert.
 
-Definition exec۰binop op n1 n2 :=
+Definition exec۰binary_op op n1 n2 :=
   match op with
   | BinopPlus =>
       LitInt $ n1 + n2
@@ -151,7 +151,7 @@ Definition exec۰binop op n1 n2 :=
   | BinopGt =>
       LitBool $ bool_decide (n1 > n2)
   end%Z.
-#[global] Arguments exec۰binop !_ _ _ / : assert.
+#[global] Arguments exec۰binary_op !_ _ _ / : assert.
 
 Definition observation : Set :=
   prophet_identifier * (val * val).
@@ -233,8 +233,8 @@ Inductive base_step tid : expr → state → list observation → expr → state
         e'
         σ
         []
-  | base_stepｰunop op v lit σ :
-      exec۰unop op v = Some lit →
+  | base_stepｰunary_op op v lit σ :
+      exec۰unary_op op v = Some lit →
       base_step
         tid
         (Primitive1 (Unop op) (Val v))
@@ -252,13 +252,13 @@ Inductive base_step tid : expr → state → list observation → expr → state
         (Val $ ValBool (val۰immediate v))
         σ
         []
-  | base_stepｰbinop op n1 n2 σ :
+  | base_stepｰbinary_op op n1 n2 σ :
       base_step
         tid
         (Primitive2 (Binop op) (Val $ ValInt n1) (Val $ ValInt n2))
         σ
         []
-        (Val $ ValLit $ exec۰binop op n1 n2)
+        (Val $ ValLit $ exec۰binary_op op n1 n2)
         σ
         []
   | base_stepｰstringｰget str i chr σ :
